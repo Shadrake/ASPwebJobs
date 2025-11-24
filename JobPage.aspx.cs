@@ -1,196 +1,37 @@
-﻿using ASPwebJobs.Models;
+﻿using ASPwebJobs.DAL;
+using ASPwebJobs.Models;
 using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
-using ASPwebJobs.DAL;
+using System.Linq;
 
 namespace ASPWeb
 {
     public partial class JobPage : System.Web.UI.Page
     {
-        JobDAL dal = new JobDAL();
-        /* SqlConnection connection = null;
-
-            string ConStr = "Server=46.183.118.102,54321;" +
-            "Database=AbrilEmpleados;" +
-            "User Id=sa;" +
-            "Password=Sql#123456789;" +
-            "TrustServerCertificate=true"; */
-
         protected void Page_Load(object sender, EventArgs e)
         {
-            /*if (!IsPostBack)
-            {
-                connection = new SqlConnection(ConStr);
-                //btnCerrar.Enabled = false;
-            }
-            */
+            if (Session["Usuario"] == null)
+                Response.Redirect("LogIn.aspx");
         }
 
-       /* // ABRIR CONEXIÓN
-        protected void btnAbrir_Click(object sender, EventArgs e)
-        {
-            string ConStr = System.Configuration.ConfigurationManager.ConnectionStrings["AbrilEmpleadosConnectionString"].ConnectionString;
-
-            using (SqlConnection connection = new SqlConnection(ConStr))
-            {
-                try
-                {
-                    connection.Open();
-                    lblMensaje.ForeColor = System.Drawing.Color.Green;
-                    lblMensaje.Text = "¡Conexión establecida!";
-
-                    btnAbrir.Enabled = false;
-                    btnCerrar.Enabled = true;
-                }
-                catch (Exception ex)
-                {
-                    lblMensaje.Text = "¡Error de conexión!";
-                }
-            }
-        }
-
-        // CERRAR CONEXIÓN
-        protected void btnCerrar_Click(object sender, EventArgs e)
-        {
-            lblMensaje.ForeColor = System.Drawing.Color.Red;
-            lblMensaje.Text = "Conexión cerrada.";
-            btnAbrir.Enabled = true;
-            btnCerrar.Enabled = false;
-        }
-       */
-
-        // INSERT 1
-        protected void btnInsert1_Click(object sender, EventArgs e)
-        {
-            JobDAL dal = new JobDAL();
-
-            if (!dal.InsertJob1())
-                lblMensaje.Text = "Error al insertar el job.";
-            else
-                lblMensaje.Text = "Job insertado correctamente.";
-        }
-
-        // INSERT 2
-        protected void btnInsert2_Click(object sender, EventArgs e)
-        {
-            string title = txtTitle.Text.Trim();
-
-            if (string.IsNullOrEmpty(title))
-            {
-                lblMensaje.Text = "Introduzca el título del job.";
-                return;
-            }
-
-            decimal valorLeido;
-            decimal? minSalary = null;
-            decimal? maxSalary = null;
-
-            if (!String.IsNullOrWhiteSpace(txtMin.Text))
-            {
-                if (decimal.TryParse(txtMin.Text, out valorLeido))
-                    minSalary = valorLeido;
-            }
-
-            if (!String.IsNullOrWhiteSpace(txtMax.Text))
-            {
-                if (decimal.TryParse(txtMax.Text, out valorLeido))
-                    maxSalary = valorLeido;
-            }
-
-            JobDAL dal = new JobDAL();
-            if (!dal.InsertJob2(title, minSalary, maxSalary))
-                lblMensaje.Text = "Error al insertar el job.";
-            else
-                lblMensaje.Text = "Job insertado correctamente.";
-        }
-
-        // LECTURA COMÚN
-        private Job LeerJob()
-        {
-            string title = txtTitle.Text.Trim();
-            if (string.IsNullOrEmpty(title))
-            {
-                lblMensaje.Text = "Introduzca el título del job.";
-                return null;
-            }
-
-            decimal valorLeido;
-            decimal? minSalary = null;
-            decimal? maxSalary = null;
-
-            if (!String.IsNullOrWhiteSpace(txtMin.Text))
-            {
-                if (decimal.TryParse(txtMin.Text, out valorLeido))
-                    minSalary = valorLeido;
-                else
-                    return null;
-            }
-
-            if (!String.IsNullOrWhiteSpace(txtMax.Text))
-            {
-                if (Decimal.TryParse(txtMax.Text, out valorLeido))
-                    maxSalary = valorLeido;
-                else
-                    return null;
-            }
-
-            return new Job()
-            {
-                job_title = title,
-                min_salary = minSalary,
-                max_salary = maxSalary
-            };
-        }
-
-        // INSERT 3
-        protected void btnInsert3_Click(object sender, EventArgs e)
-        {
-            Job j = LeerJob();
-            if (j == null)
-            {
-                lblMensaje.Text = "Error al leer el job.";
-                return;
-            }
-
-            JobDAL dal = new JobDAL();
-            if (!dal.InsertJob3(j))
-                lblMensaje.Text = "Error al insertar el job.";
-            else
-                lblMensaje.Text = "Job insertado correctamente.";
-        }
-
-        // INSERT 4
-        protected void btnInsert4_Click(object sender, EventArgs e)
-        {
-            Job j = LeerJob();
-            if (j == null)
-            {
-                lblMensaje.Text = "Error al leer el job.";
-                return;
-            }
-
-            JobDAL dal = new JobDAL();
-            if (!dal.InsertJob4(j))
-                lblMensaje.Text = "Error al insertar el job.";
-            else
-                lblMensaje.Text = "Job insertado correctamente.";
-        }
-
-        // CARGAR LISTA
+        // Cargar lista de jobs
         protected void btnLoadJobs_Click(object sender, EventArgs e)
+        {
+            CargarLista();
+        }
+
+        private void CargarLista()
         {
             JobDAL dal = new JobDAL();
             var jobList = dal.GetAll();
 
             listBoxJobs.DataSource = jobList;
-            listBoxJobs.DataTextField = "job_title";
+            listBoxJobs.DataTextField = "DisplayText"; // título + min + max
             listBoxJobs.DataValueField = "job_id";
             listBoxJobs.DataBind();
         }
 
-        // ACTUALIZAR
-        protected void btnUpdateJob_Click(object sender, EventArgs e)
+        // Ver detalle del job seleccionado
+        protected void btnVerDetalle_Click(object sender, EventArgs e)
         {
             if (listBoxJobs.SelectedItem == null)
             {
@@ -198,22 +39,65 @@ namespace ASPWeb
                 return;
             }
 
-            int selectedId = int.Parse(listBoxJobs.SelectedValue);
+            string id = listBoxJobs.SelectedValue;
+            Response.Redirect("JobDetail.aspx?id=" + id);
+        }
 
-            Job updatedJob = LeerJob();
-            if (updatedJob == null)
+        // Agregar un nuevo job
+        protected void btnAgregar_Click(object sender, EventArgs e)
+        {
+            string titulo = txtNewTitle.Text.Trim();
+            if (string.IsNullOrEmpty(titulo))
             {
-                lblMensaje.Text = "Error al leer los datos del job.";
+                lblMensaje.Text = "Introduce un título para el nuevo job.";
                 return;
             }
 
-            updatedJob.job_id = selectedId;
+            Job nuevoJob = new Job
+            {
+                job_title = titulo,
+                min_salary = null,
+                max_salary = null
+            };
 
             JobDAL dal = new JobDAL();
-            if (!dal.UpdateJob(updatedJob))
-                lblMensaje.Text = "Error al actualizar el job.";
+            if (dal.InsertJob3(nuevoJob)) // usamos InsertJob3 que recibe un Job
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Job agregado correctamente.";
+                txtNewTitle.Text = "";
+                CargarLista();
+            }
             else
-                lblMensaje.Text = "Job actualizado correctamente.";
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "Error al agregar el job.";
+            }
+        }
+
+        // Eliminar el job seleccionado
+        protected void btnEliminar_Click(object sender, EventArgs e)
+        {
+            if (listBoxJobs.SelectedItem == null)
+            {
+                lblMensaje.Text = "Seleccione un job para eliminar.";
+                return;
+            }
+
+            int id = int.Parse(listBoxJobs.SelectedValue);
+            JobDAL dal = new JobDAL();
+
+            if (dal.DeleteJob(id))
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Job eliminado correctamente.";
+                CargarLista();
+            }
+            else
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "Error al eliminar el job.";
+            }
         }
     }
 }

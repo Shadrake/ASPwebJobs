@@ -17,6 +17,28 @@ namespace ASPwebJobs.DAL
             ConfigurationManager.ConnectionStrings["AbrilEmpleados"].ConnectionString);
         }
 
+        public Job GetById(int id)
+        {
+            try
+            {
+                var j = dc.jobs.FirstOrDefault(x => x.job_id == id);
+                if (j == null) return null;
+
+                return new Job
+                {
+                    job_id = j.job_id,
+                    job_title = j.job_title,
+                    min_salary = j.min_salary,
+                    max_salary = j.max_salary
+                };
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+
         // Insertar valores concretos
         public bool InsertJob1()
         {
@@ -146,5 +168,27 @@ namespace ASPwebJobs.DAL
             }
             return true;
         }
+
+        // Eliminar un job
+        public bool DeleteJob(int id)
+        {
+            try
+            {
+                var j = dc.jobs.FirstOrDefault(x => x.job_id == id);
+                if (j != null)
+                {
+                    dc.jobs.DeleteOnSubmit(j);
+                    dc.SubmitChanges();
+                }
+                else
+                    return false;
+            }
+            catch
+            {
+                return false;
+            }
+            return true;
+        }
+
     }
 }

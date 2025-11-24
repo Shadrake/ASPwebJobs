@@ -24,67 +24,31 @@ namespace ASPWeb
         protected global::System.Web.UI.WebControls.Label lblMensaje;
 
         /// <summary>
-        /// txtTitle control.
+        /// txtNewTitle control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtTitle;
+        protected global::System.Web.UI.WebControls.TextBox txtNewTitle;
 
         /// <summary>
-        /// txtMin control.
+        /// btnAgregar control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMin;
+        protected global::System.Web.UI.WebControls.Button btnAgregar;
 
         /// <summary>
-        /// txtMax control.
+        /// btnEliminar control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMax;
-
-        /// <summary>
-        /// btnInsert1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnInsert1;
-
-        /// <summary>
-        /// btnInsert2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnInsert2;
-
-        /// <summary>
-        /// btnInsert3 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnInsert3;
-
-        /// <summary>
-        /// btnInsert4 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnInsert4;
+        protected global::System.Web.UI.WebControls.Button btnEliminar;
 
         /// <summary>
         /// listBoxJobs control.
@@ -105,12 +69,12 @@ namespace ASPWeb
         protected global::System.Web.UI.WebControls.Button btnLoadJobs;
 
         /// <summary>
-        /// btnUpdateJob control.
+        /// btnVerDetalle control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnUpdateJob;
+        protected global::System.Web.UI.WebControls.Button btnVerDetalle;
     }
 }
